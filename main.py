@@ -6,7 +6,7 @@ import time
 from datetime import datetime, timedelta
 try:
  from winotify import Notification
- except Importerror:
+except Importerror:
   pass
 
 # =====================================
