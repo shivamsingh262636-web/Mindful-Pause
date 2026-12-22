@@ -5,12 +5,9 @@ import sqlite3
 import time
 from datetime import datetime, timedelta
 try:
- from winotify import Notification
- has_notification = True
-except Importerror:
-    has_notification = False
-pass
-
+    from winotify import Notification
+except ImportError:
+    Notification = None
 # =====================================
 # 1. PAGE CONFIGURATION
 # =====================================
