@@ -4,10 +4,16 @@ import pandas as pd
 import sqlite3
 import time
 from datetime import datetime, timedelta
+
+import streamlit as st
+
 try:
     from winotify import Notification
+    has_notification = True
+
 except ImportError:
     Notification = None
+    has_notification = False
 # =====================================
 # 1. PAGE CONFIGURATION
 # =====================================
