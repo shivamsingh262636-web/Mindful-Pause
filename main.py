@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 try:
  from winotify import Notification
  except Importerror:
- pass
+  pass
 
 # =====================================
 # 1. PAGE CONFIGURATION
