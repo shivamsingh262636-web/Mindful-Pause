@@ -16,26 +16,29 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. WINDOWS NOTIFICATION SETUP
+# 2. NOTIFICATION SETUP
 # ==========================================
 
 try:
     from winotify import Notification, audio
-    HAS_NOTIFICATION = True
+    HAS_WINOTIFY = True
 except ImportError:
     Notification = None
     audio = None
-    HAS_NOTIFICATION = False
+    HAS_WINOTIFY = False
 
 
 def send_notification(title, message):
-    """Send Windows desktop notification."""
+    """
+    Windows: Send desktop notification.
+    Streamlit Cloud: Return an in-app fallback message.
+    """
 
     if platform.system() != "Windows":
-        return False, "Windows desktop notification is only available on Windows."
+        return False, "Cloud par Windows notification supported nahi hai. App ke andar reminder dekho."
 
-    if not HAS_NOTIFICATION:
-        return False, "winotify is not installed. Run pip install winotify."
+    if not HAS_WINOTIFY:
+        return False, "winotify install nahi hai. Install using pip install winotify."
 
     try:
         toast = Notification(
@@ -48,20 +51,10 @@ def send_notification(title, message):
         toast.set_audio(audio.Default, loop=False)
         toast.show()
 
-        return True, "Notification sent successfully!"
+        return True, "Desktop notification sent successfully!"
 
-    except Exception as e:
-        return False, str(e)
-
-
-def show_notification_result(title, message):
-    success, result = send_notification(title, message)
-
-    if success:
-        st.success(result)
-    else:
-        st.warning(result)
-        st.info("Please check Windows notification permissions.")
+    except Exception as error:
+        return False, str(error)
 
 
 # ==========================================
@@ -84,32 +77,18 @@ def initialize_database():
         """)
 
 
-initialize_database()
-
-
-# ==========================================
-# 4. SAVE ACTIVITY
-# ==========================================
-
 def save_activity(activity):
 
     with sqlite3.connect(DB_NAME) as conn:
 
-        conn.execute(
-            """
+        conn.execute("""
             INSERT INTO activities (activity, activity_time)
             VALUES (?, ?)
-            """,
-            (
-                activity,
-                datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            )
-        )
+        """, (
+            activity,
+            datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        ))
 
-
-# ==========================================
-# 5. GET ACTIVITY DATA
-# ==========================================
 
 def get_data():
 
@@ -121,8 +100,11 @@ def get_data():
         )
 
 
+initialize_database()
+
+
 # ==========================================
-# 6. SESSION STATE
+# 4. SESSION STATE
 # ==========================================
 
 defaults = {
@@ -144,7 +126,7 @@ for key, value in defaults.items():
 
 
 # ==========================================
-# 7. SIDEBAR
+# 5. SIDEBAR
 # ==========================================
 
 st.sidebar.title("🌿 Mindful Pause")
@@ -177,26 +159,26 @@ st.sidebar.divider()
 
 
 # ==========================================
-# 8. TEST NOTIFICATION
+# 6. TEST NOTIFICATION
 # ==========================================
 
-st.sidebar.subheader("🔔 Notification Test")
+st.sidebar.subheader("🔔 Test Notification")
 
-if st.sidebar.button("Test Notification", use_container_width=True):
+if st.sidebar.button("Test Notification"):
 
-    success, result = send_notification(
+    success, message = send_notification(
         "Mindful Pause 🌿",
-        "Hello! Your Windows notification is working."
+        "Hello! Your notification test is working."
     )
 
     if success:
-        st.sidebar.success(result)
+        st.sidebar.success(message)
     else:
-        st.sidebar.error(result)
+        st.sidebar.info(message)
 
 
 # ==========================================
-# 9. DASHBOARD
+# 7. DASHBOARD
 # ==========================================
 
 if menu == "Dashboard":
@@ -248,14 +230,13 @@ if menu == "Dashboard":
         st.session_state.breathing_start = datetime.now()
         st.session_state.breathing_done = False
         st.session_state.breathing_saved = False
-
         st.session_state.menu = "Breathing Exercise"
 
         st.rerun()
 
 
 # ==========================================
-# 10. BREATHING EXERCISE
+# 8. BREATHING EXERCISE
 # ==========================================
 
 elif menu == "Breathing Exercise":
@@ -278,12 +259,10 @@ elif menu == "Breathing Exercise":
         if start is None:
 
             if st.session_state.breathing_done:
-
                 st.success("🎉 Breathing exercise completed!")
 
             else:
-
-                st.info("Click Start to begin your breathing exercise.")
+                st.info("Click Start to begin your exercise.")
 
             return
 
@@ -301,33 +280,27 @@ elif menu == "Breathing Exercise":
             st.session_state.breathing_start = None
             st.session_state.breathing_done = True
 
-            st.success("🎉 Great! Your exercise is completed.")
+            st.success("🎉 Great! Exercise completed!")
 
             return
 
         cycle = elapsed % 12
 
         if cycle < 4:
-
             phase = "🌬️ Breathe In"
             seconds = 4 - cycle
 
         elif cycle < 8:
-
             phase = "😌 Hold Your Breath"
             seconds = 8 - cycle
 
         else:
-
             phase = "🍃 Breathe Out"
             seconds = 12 - cycle
 
         st.subheader(phase)
 
-        st.metric(
-            "Time Remaining",
-            f"{60 - elapsed} seconds"
-        )
+        st.metric("Time Remaining", f"{60 - elapsed} seconds")
 
         st.progress(elapsed / 60)
 
@@ -337,12 +310,14 @@ elif menu == "Breathing Exercise":
 
 
 # ==========================================
-# 11. BREAK REMINDER
+# 9. BREAK REMINDER
 # ==========================================
 
 elif menu == "Break Reminder":
 
     st.title("⏰ Break Reminder")
+
+    st.write("Take regular breaks to stay productive.")
 
     @st.fragment(run_every="5s")
     def break_reminder():
@@ -354,26 +329,24 @@ elif menu == "Break Reminder":
 
         remaining = max(
             0,
-            int(
-                (next_break - datetime.now()).total_seconds()
-            )
+            int((next_break - datetime.now()).total_seconds())
         )
 
         if remaining == 0:
 
-            st.warning("Time for a mindful break! 🌿")
+            st.warning("🌿 Time for a mindful break!")
 
             if not st.session_state.break_notified:
 
-                success, result = send_notification(
+                success, message = send_notification(
                     "Mindful Pause 🌿",
-                    "Time to take a break. Relax your mind!"
+                    "Time to take a break!"
                 )
 
                 st.session_state.break_notified = True
 
                 if not success:
-                    st.warning(f"Notification issue: {result}")
+                    st.info(message)
 
         else:
 
@@ -396,7 +369,7 @@ elif menu == "Break Reminder":
 
 
 # ==========================================
-# 12. WATER REMINDER
+# 10. WATER REMINDER
 # ==========================================
 
 elif menu == "Water Reminder":
@@ -415,18 +388,16 @@ elif menu == "Water Reminder":
 
         remaining = max(
             0,
-            int(
-                (next_water - datetime.now()).total_seconds()
-            )
+            int((next_water - datetime.now()).total_seconds())
         )
 
         if remaining == 0:
 
-            st.warning("Time to drink water! 💧")
+            st.warning("💧 Time to drink water!")
 
             if not st.session_state.water_notified:
 
-                success, result = send_notification(
+                success, message = send_notification(
                     "Water Reminder 💧",
                     "Please take a water break!"
                 )
@@ -434,7 +405,7 @@ elif menu == "Water Reminder":
                 st.session_state.water_notified = True
 
                 if not success:
-                    st.warning(f"Notification issue: {result}")
+                    st.info(message)
 
         else:
 
@@ -457,7 +428,7 @@ elif menu == "Water Reminder":
 
 
 # ==========================================
-# 13. ACTIVITY HISTORY
+# 11. ACTIVITY HISTORY
 # ==========================================
 
 elif menu == "Activity History":
@@ -489,7 +460,7 @@ elif menu == "Activity History":
 
 
 # ==========================================
-# 14. FOOTER
+# 12. FOOTER
 # ==========================================
 
 st.sidebar.divider()
