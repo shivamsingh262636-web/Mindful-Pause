@@ -4,7 +4,10 @@ import pandas as pd
 import sqlite3
 import time
 from datetime import datetime, timedelta
-from winotify import Notification
+try:
+ from winotify import Notification
+ except Importerror:
+ pass
 
 # =====================================
 # 1. PAGE CONFIGURATION
