@@ -83,7 +83,7 @@ def get_data():
 # =====================================
 if has_notification:
 
-def send_notification(title, message):
+ def send_notification(title, message):
 
     toast = Notification(
         app_id="Mindful Pause",
