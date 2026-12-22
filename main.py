@@ -9,7 +9,7 @@ try:
  has_notification = True
 except Importerror:
     has_notification = False
-  pass
+pass
 
 # =====================================
 # 1. PAGE CONFIGURATION
