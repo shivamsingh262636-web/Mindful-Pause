@@ -6,7 +6,9 @@ import time
 from datetime import datetime, timedelta
 try:
  from winotify import Notification
+ has_notification = True
 except Importerror:
+    has_notification = False
   pass
 
 # =====================================
@@ -79,6 +81,7 @@ def get_data():
 # =====================================
 # 5. WINDOWS NOTIFICATION FUNCTION
 # =====================================
+if has_notification:
 
 def send_notification(title, message):
 
