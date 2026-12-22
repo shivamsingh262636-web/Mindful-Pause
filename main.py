@@ -79,19 +79,15 @@ def get_data():
 # 5. WINDOWS NOTIFICATION FUNCTION
 # =====================================
 if has_notification:
-
- def send_notification(title, message):
-
     toast = Notification(
         app_id="Mindful Pause",
-        title=title,
-        msg=message,
-        duration="long"
+        title="Mindful Pause",
+        msg="Take a deep breath!",
+        duration="short"
     )
-
     toast.show()
-
-
+else:
+    st.toast("Time for a mindful pause! Take a deep breath.")
 # =====================================
 # 6. SESSION STATE
 # =====================================
